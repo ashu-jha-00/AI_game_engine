@@ -1,4 +1,6 @@
+import api.AIEngine;
 import api.GameEngine;
+import api.RuleEngine;
 import game.Board;
 import game.Cell;
 import game.Move;
@@ -9,28 +11,31 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         GameEngine gameEngine = new GameEngine();
+        RuleEngine ruleEngine = new RuleEngine();
+        AIEngine aiEngine     = new AIEngine();
         Board board = gameEngine.start("TicTacToe");
 
         int row,col;
         Scanner scanner = new Scanner(System.in);
-        while(!(gameEngine.isComplete(board)).isOver()){
-            Player opponent = new Player("O");
+        while(!(ruleEngine.getState(board)).isOver()){
+            Player human = new Player("O");
             Player computer = new Player("X");
 
             System.out.println("Make your move");
+            System.out.println(board);
 
             row = scanner.nextInt();
             col = scanner.nextInt();
-            Move oppMove = new Move(new Cell(row,col));
+            Move humanMove = new Move(new Cell(row,col),human);
 
-            gameEngine.move(board,opponent,oppMove);
-            if(!gameEngine.isComplete(board).isOver()){
-                Move computerMove = gameEngine.suggestMove(computer,board);
-                gameEngine.move(board,computer , computerMove);
+            gameEngine.move(board,humanMove);
+            if(!ruleEngine.getState(board).isOver()){
+                Move computerMove = aiEngine.suggestMove(computer,board);
+                gameEngine.move(board, computerMove);
             }
         }
 
-        System.out.println("GameResult: " + gameEngine.isComplete(board));
+        System.out.println("GameResult: " + ruleEngine.getState(board));
 
 
     }
