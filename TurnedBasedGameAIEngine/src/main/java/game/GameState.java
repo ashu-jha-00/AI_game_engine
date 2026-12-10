@@ -13,4 +13,7 @@ public class GameState {
         return this.isOver;
     }
 
+    public String getWinner() {
+        return winner;
+    }
 }
