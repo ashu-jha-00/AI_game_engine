@@ -4,74 +4,33 @@ import boards.TicTacToeBoard;
 import game.Board;
 import game.GameState;
 
+import javax.imageio.plugins.tiff.TIFFDirectory;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 public class RuleEngine {
     public GameState getState(Board board) {
         if (board instanceof TicTacToeBoard) {
             TicTacToeBoard board1 = (TicTacToeBoard) board;
 
-            boolean rowComplete = true;
+            GameState rowWin = findStreak((i,j) -> board1.getSymbol(i,j));
+            if(rowWin != null) return rowWin;
 
-            String firstCharacter;
+            GameState colWin = findStreak((i,j) -> board1.getSymbol(j,i));
+            if(colWin != null) return colWin;
 
-            for (int i = 0; i < 3; i++) {
-                rowComplete = true;
-                firstCharacter = board1.getCell(i,0);
-                for (int j = 0; j < 3; j++) {
-                    if (!board1.getCell(i,j).equals(firstCharacter)) {
-                        rowComplete = false;
-                        break;
-                    }
-                }
-                if (!rowComplete) break;
-            }
-            boolean colComplete = true;
+            GameState diagWin = findDiagStreak(i ->board1.getSymbol(i,i));
+            if(diagWin != null) return diagWin;
 
-
-            for (int i = 0; i < 3; i++) {
-                colComplete = true;
-                firstCharacter = board1.getCell(0,i);
-                for (int j = 0; j < 3; j++) {
-                    if (!board1.getCell(j,i).equals(firstCharacter)) {
-                        colComplete = false;
-                        break;
-                    }
-                }
-                if (colComplete) break;
-            }
-
-            boolean diagComplete = true;
-
-            for (int i = 0; i < 3; i++) {
-                diagComplete = false;
-                firstCharacter = board1.getCell(0,0);
-                if (!board1.getCell(i,i).equals(firstCharacter)) {
-                    diagComplete = false;
-                    break;
-                }
-            }
-
-            boolean revdiagComplete = true;
-
-            for (int i = 0; i < 3; i++) {
-                revdiagComplete = true;
-                firstCharacter = board1.getCell(0,0);
-                if (!board1.getCell(i,2 - i).equals(firstCharacter)) {
-                    revdiagComplete = false;
-                    break;
-                }
-            }
-
-            if (revdiagComplete || diagComplete || rowComplete || colComplete) {
-                return new GameState(false, "-");
-            }
+            GameState revDiagWin = findDiagStreak(i ->board1.getSymbol(i,2-i));
+            if(revDiagWin != null) return revDiagWin;
 
             int countOfFilledCells = 0;
-
             for (int i = 0; i < 3; i++) {
                 colComplete = true;
-                firstCharacter = board1.getCell(0,i);
+                firstCharacter = board1.getSymbol(0,i);
                 for (int j = 0; j < 3; j++) {
-                    if (board1.getCell(j,i) != null) {
+                    if (board1.getSymbol(j,i) != null) {
                         countOfFilledCells++;
                     }
                 }
@@ -86,5 +45,35 @@ public class RuleEngine {
         } else {
             return new GameState(false, "-");
         }
+    }
+
+    private GameState findDiagStreak(Function<Integer,String> diag){
+        boolean possibleStreak = true;
+        for (int i = 0; i < 3; i++) {
+            if (diag.apply(i) == null || !diag.apply(0).equals(diag.apply(i))) {
+                possibleStreak = false;
+                break;
+            }
+        }
+        if(possibleStreak){
+            return new GameState(true,diag.apply(0));
+        }
+        return null;
+    }
+
+    private GameState findStreak(BiFunction<Integer,Integer,String> next){
+        for (int i = 0; i < 3; i++) {
+            boolean possibleStreak = true;
+            for (int j = 0; j < 3; j++) {
+                if (next.apply(i,j) == null || !next.apply(i,0).equals(next.apply(i,j))) {
+                    possibleStreak = false;
+                    break;
+                }
+            }
+            if (possibleStreak){
+                return new GameState(true,next.apply(i,0));
+            };
+        }
+        return null;
     }
 }
