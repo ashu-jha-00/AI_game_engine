@@ -2,6 +2,8 @@ package game;
 
 public class Player {
 
+    private int timeUsedInMillis;
+    private User id;
     private String playerSymbol;
 
     public Player(String playerSymbol){
@@ -12,5 +14,13 @@ public class Player {
     }
     public Player flip() {
         return new Player(playerSymbol.equals("X")?"O":"X");
+    }
+
+    public void setTimeTaken(int timeStampinMillis) {
+        timeStampinMillis += timeUsedInMillis;
+    }
+
+    public int getTimeUsedinMillis() {
+        return timeUsedInMillis ;
     }
 }
